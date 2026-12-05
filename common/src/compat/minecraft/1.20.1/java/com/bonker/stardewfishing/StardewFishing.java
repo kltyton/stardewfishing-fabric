@@ -9,6 +9,7 @@ import com.bonker.stardewfishing.registry.SFItems;
 import com.bonker.stardewfishing.registry.SFLootPoolEntryTypes;
 import com.bonker.stardewfishing.registry.SFParticles;
 import com.bonker.stardewfishing.registry.SFSoundEvents;
+import com.bonker.stardewfishing.server.loot.FishingLootTableModifier;
 import com.bonker.stardewfishing.server.resource.MinigameModifiers;
 import com.bonker.stardewfishing.server.resource.MinigameModifiersReloadListener;
 import com.bonker.stardewfishing.server.resource.MinigameModifiersSupplier;
@@ -75,6 +76,7 @@ public final class StardewFishing implements ModInitializer {
         SFLootPoolEntryTypes.initialize();
         SFSoundEvents.initialize();
         ForgeConfigRegistry.INSTANCE.register(MODID, ModConfig.Type.SERVER, SFConfig.SERVER_SPEC);
+        FishingLootTableModifier.register();
         CommonEvents.initialize();
     }
 

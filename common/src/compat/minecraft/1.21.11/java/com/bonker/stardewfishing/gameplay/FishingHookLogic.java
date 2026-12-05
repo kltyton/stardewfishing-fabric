@@ -157,10 +157,12 @@ public final class FishingHookLogic {
         player.getEntityWorld().playSound(null, player.getBlockPos(), SFSoundEvents.PULL_ITEM, SoundCategory.PLAYERS, 1.0F, 1.0F);
 
         ServerWorld level = player.getEntityWorld();
-        for (ItemStack reward : rewards) {
-            Hand hand = ItemUtils.getRodHand(player);
-            ItemStack handItem = hand != null ? player.getStackInHand(hand) : ItemStack.EMPTY;
+        Hand hand = ItemUtils.getRodHand(player);
+        ItemStack handItem = hand != null ? player.getStackInHand(hand) : ItemStack.EMPTY;
+        if (!rewards.isEmpty()) {
             Criteria.FISHING_ROD_HOOKED.trigger(player, handItem, hook, rewards);
+        }
+        for (ItemStack reward : rewards) {
 
             int exp = (int) ((player.getRandom().nextInt(6) + 1)
                     * SFConfig.getMultiplier(accuracy, data.getEvent().getExpMultiplier()));

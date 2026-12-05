@@ -10,7 +10,6 @@ import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.FishingHook;
@@ -26,10 +25,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 
-@Mixin(value = FishingHook.class, priority = 1100)
+@Mixin(value = FishingHook.class, priority = 900)
 public abstract class FishingHookMixin extends Entity implements FishingHookAccessor, FishingHookDataAccess {
     @Unique
     private final FishingHookAttachment stardewFishing$data = new FishingHookAttachment();
+    @Unique
+    private boolean stardewFishing$rollBiteTime;
 
     private FishingHookMixin(EntityType<? extends Projectile> entityType, Level level) {
         super(entityType, level);
@@ -41,17 +42,25 @@ public abstract class FishingHookMixin extends Entity implements FishingHookAcce
     }
 
     @Inject(method = "catchingFish", at = @At("HEAD"), cancellable = true)
-    private void stardewFishing$adjustBiteTime(BlockPos pos, CallbackInfo ci) {
-        if (getNibble() <= 0 && getTimeUntilHooked() <= 0 && getTimeUntilLured() <= 0) {
-            int time = Mth.nextInt(random, 100, 600) - getLureSpeed() * 100;
-            setTimeUntilLured(Math.max(10, (int) (time * SFConfig.getBiteTimeMultiplier())));
+    private void stardewFishing$beforeCatchingFish(BlockPos pos, CallbackInfo ci) {
+        if (!stardewFishing$data.getRewards().isEmpty()) {
+            ci.cancel();
+            return;
         }
-        if (!stardewFishing$data.getRewards().isEmpty()) ci.cancel();
+        stardewFishing$rollBiteTime = getNibble() <= 0 && getTimeUntilHooked() <= 0 && getTimeUntilLured() <= 0;
     }
 
-    @Inject(method = "retrieve", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/advancements/critereon/FishingRodHookedTrigger;trigger(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/projectile/FishingHook;Ljava/util/Collection;)V",
-            ordinal = 1),
+    @Inject(method = "catchingFish", at = @At("TAIL"))
+    private void stardewFishing$scaleRolledBiteTime(BlockPos pos, CallbackInfo ci) {
+        if (stardewFishing$rollBiteTime) {
+            stardewFishing$rollBiteTime = false;
+            setTimeUntilLured(Math.max(10, (int) (getTimeUntilLured() * SFConfig.getBiteTimeMultiplier())));
+        }
+    }
+
+    @Inject(method = "retrieve", at = @At(value = "INVOKE_ASSIGN",
+            shift = At.Shift.AFTER,
+            target = "Lnet/minecraft/world/level/storage/loot/LootTable;getRandomItems(Lnet/minecraft/world/level/storage/loot/LootParams;)Lit/unimi/dsi/fastutil/objects/ObjectArrayList;"),
             cancellable = true)
     private void stardewFishing$interceptRewards(ItemStack rod, CallbackInfoReturnable<Integer> cir,
                                                   @Local List<ItemStack> rewards) {

@@ -7,13 +7,13 @@ import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
 
 public final class FishingRealProxy {
-    public static boolean fishUpEntity(ItemStack reward, FishingHook hook, ServerPlayer player) {
-        Entity converted = FishingReal.convertItemStack(reward, player, hook.position());
-        if (converted == null) return false;
-        for (int i = 0; i < reward.getCount(); i++) {
-            FishingReal.fishUpEntity(converted, hook, reward, player);
+    public static int fishUpEntities(ItemStack reward, FishingHook hook, ServerPlayer player) {
+        for (int caught = 0; caught < reward.getCount(); caught++) {
+            Entity converted = FishingReal.convertItemStack(reward, player, hook.position());
+            if (converted == null) return caught;
+            FishingReal.fishUpEntity(converted, hook, reward.copyWithCount(1), player);
         }
-        return true;
+        return reward.getCount();
     }
 
     private FishingRealProxy() {

@@ -12,6 +12,7 @@ import com.bonker.stardewfishing.registry.SFLootPoolEntryTypes;
 import com.bonker.stardewfishing.registry.SFParticles;
 import com.bonker.stardewfishing.registry.SFSoundEvents;
 import com.bonker.stardewfishing.server.command.SFCommands;
+import com.bonker.stardewfishing.server.loot.FishingLootTableModifier;
 import com.bonker.stardewfishing.server.resource.MinigameModifiers;
 import com.bonker.stardewfishing.server.resource.MinigameModifiersReloadListener;
 import com.bonker.stardewfishing.server.resource.MinigameModifiersSupplier;
@@ -41,6 +42,7 @@ import java.util.Optional;
 public final class StardewFishing implements ModInitializer {
     public static final String MODID = "stardew_fishing";
     public static final Logger LOGGER = LogUtils.getLogger();
+    public static final boolean FISHING_REAL_INSTALLED = FabricLoader.getInstance().isModLoaded("fishingreal");
 
     public static final TagKey<Item> STARTS_MINIGAME = TagKey.create(Registries.ITEM, identifier("starts_minigame"));
     public static final TagKey<Item> MODIFIABLE_RODS = TagKey.create(Registries.ITEM, identifier("modifiable_rods"));
@@ -75,6 +77,7 @@ public final class StardewFishing implements ModInitializer {
 
         forceRegistryInitialization();
         SFCommands.registerArgumentType();
+        FishingLootTableModifier.register();
         CommonEvents.register();
         ConfigRegistry.INSTANCE.register(MODID, ModConfig.Type.SERVER, SFConfig.SERVER_SPEC);
     }

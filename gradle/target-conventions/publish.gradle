@@ -103,7 +103,7 @@ publishMods {
             accessToken = providers.environmentVariable('CURSEFORGE_TOKEN')
             minecraftVersions.add(minecraft_version)
             requires('fabric-api')
-            if (minecraft_version in ['1.20.1', '26.2']) requires('forge-config-api-port')
+            if (minecraft_version in ['1.20.1', '26.2', '26.3']) requires('forge-config-api-port')
             client = true
             server = true
         }
@@ -115,7 +115,7 @@ publishMods {
             accessToken = providers.environmentVariable('MODRINTH_TOKEN')
             minecraftVersions.add(minecraft_version)
             requires('fabric-api')
-            if (minecraft_version in ['1.20.1', '26.2']) requires('forge-config-api-port')
+            if (minecraft_version in ['1.20.1', '26.2', '26.3']) requires('forge-config-api-port')
         }
     }
 }

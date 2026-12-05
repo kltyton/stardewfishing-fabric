@@ -23,6 +23,7 @@ repositories {
 dependencies {
     modImplementation 'maven.modrinth:forge-config-api-port:v8.0.2-1.20.1-Fabric'
     modCompileOnly 'maven.modrinth:tide:lQbQQEUL'
+    modCompileOnly 'maven.modrinth:hybrid-aquatic:XEPUjFWy'
     modCompileOnly 'curse.maven:fishing-real-348834:5273530'
     modCompileOnly 'curse.maven:jobsaddon-682362:5043002'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'

@@ -1,6 +1,7 @@
 package com.bonker.stardewfishing;
 
 import com.bonker.stardewfishing.gameplay.ItemUtils;
+import com.bonker.stardewfishing.gameplay.loot.FishingLootTableModifier;
 import com.bonker.stardewfishing.gameplay.MinigameModifiers;
 import com.bonker.stardewfishing.registry.SFAttributes;
 import com.bonker.stardewfishing.registry.SFBlockEntities;
@@ -77,6 +78,7 @@ public final class StardewFishing implements ModInitializer {
         forceRegistryInitialization();
         SFItems.initialize();
         SFConfig.load();
+        FishingLootTableModifier.register();
         CommonRegistration.initialize();
     }
 

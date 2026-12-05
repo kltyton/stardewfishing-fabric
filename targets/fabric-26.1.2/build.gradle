@@ -12,10 +12,16 @@ repositories {
         url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/'
         content { includeGroup 'fuzs.forgeconfigapiport' }
     }
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
 }
 
 dependencies {
     include(api("fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forge_config_api_port_version}"))
+    compileOnly 'maven.modrinth:fishing-real:cYUud3J9'
 }
 
 loom { accessWidenerPath = file('src/main/resources/stardew_fishing.classtweaker') }

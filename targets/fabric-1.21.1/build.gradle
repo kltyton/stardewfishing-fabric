@@ -16,6 +16,7 @@ repositories {
 
 dependencies {
     modCompileOnly 'maven.modrinth:tide:2.1.1-fabric,1.21.1'
+    modCompileOnly 'maven.modrinth:hybrid-aquatic:F5POkJG0'
     modCompileOnly 'maven.modrinth:cobblemon:1.7.3-fabric,1.21.1'
     modCompileOnly 'maven.modrinth:nether-depths-upgrade:3.1.9+1.21-fabric'
     modCompileOnly 'maven.modrinth:fishing-real:1.9.1-fabric,1.21.1'

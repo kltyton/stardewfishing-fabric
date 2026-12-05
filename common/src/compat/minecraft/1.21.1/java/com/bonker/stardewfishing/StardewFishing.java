@@ -3,6 +3,7 @@ package com.bonker.stardewfishing;
 import com.bonker.stardewfishing.common.CommonEvents;
 import com.bonker.stardewfishing.common.init.*;
 import com.bonker.stardewfishing.proxy.MinigameModifiersSupplier;
+import com.bonker.stardewfishing.server.data.FishingLootTableModifier;
 import com.bonker.stardewfishing.server.data.MinigameModifiers;
 import com.bonker.stardewfishing.server.data.MinigameModifiersReloadListener;
 import com.mojang.logging.LogUtils;
@@ -33,6 +34,7 @@ public final class StardewFishing implements ModInitializer {
     public static final boolean TIDE_INSTALLED = FabricLoader.getInstance().isModLoaded("tide");
     public static final boolean COBBLEMON_INSTALLED = FabricLoader.getInstance().isModLoaded("cobblemon");
     public static final boolean FISHING_REAL_INSTALLED = FabricLoader.getInstance().isModLoaded("fishingreal");
+    public static final boolean HYBRID_AQUATIC_INSTALLED = FabricLoader.getInstance().isModLoaded("hybrid_aquatic");
 
     public static final TagKey<Item> STARTS_MINIGAME = TagKey.create(Registries.ITEM, resource("starts_minigame"));
     public static final TagKey<Item> MODIFIABLE_RODS = TagKey.create(Registries.ITEM, resource("modifiable_rods"));
@@ -70,6 +72,7 @@ public final class StardewFishing implements ModInitializer {
         SFBlockEntities.initialize();
         SFAttributes.initialize();
         SFConfig.load();
+        FishingLootTableModifier.register();
         CommonEvents.initialize();
     }
 

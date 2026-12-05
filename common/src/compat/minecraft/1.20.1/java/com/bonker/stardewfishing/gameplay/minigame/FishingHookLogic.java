@@ -10,6 +10,7 @@ import com.bonker.stardewfishing.common.item.FishingItemSupport;
 import com.bonker.stardewfishing.network.S2CStartMinigamePacket;
 import com.bonker.stardewfishing.network.SFNetworking;
 import com.bonker.stardewfishing.compat.FishingRealCompat;
+import com.bonker.stardewfishing.compat.HybridAquaticCompat;
 import com.bonker.stardewfishing.compat.JobsAddonCompat;
 import com.bonker.stardewfishing.registry.SFSoundEvents;
 import com.bonker.stardewfishing.server.resource.FishBehaviorReloadListener;
@@ -122,7 +123,12 @@ public final class FishingHookLogic {
             modifyRewards(player, validatedAccuracy, qualityBoost);
             giveRewards(player, validatedAccuracy, validatedChest, fishingRod);
         }
-        if (player.fishing != null) player.fishing.discard();
+        if (player.fishing != null) {
+            if (FabricLoader.getInstance().isModLoaded("hybrid_aquatic")) {
+                HybridAquaticCompat.returnLure(player.fishing, player);
+            }
+            player.fishing.discard();
+        }
     }
 
     public static void modifyRewards(ServerPlayer player, double accuracy, @Nullable ItemStack fishingRod) {

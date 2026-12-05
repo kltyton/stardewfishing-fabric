@@ -53,4 +53,8 @@ public class StardewFishingClient implements ClientModInitializer {
         DeltaTracker tracker = Minecraft.getInstance().getDeltaTracker();
         return tracker instanceof DeltaTracker.Timer timer ? timer.deltaTickResidual : tracker.getGameTimeDeltaPartialTick(false);
     }
+
+    public static boolean isShiftDown() {
+        return InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), InputConstants.KEY_LSHIFT);
+    }
 }

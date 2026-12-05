@@ -3,6 +3,7 @@ package com.bonker.stardewfishing.gameplay.minigame;
 import com.bonker.stardewfishing.config.SFConfig;
 import com.bonker.stardewfishing.StardewFishing;
 import com.bonker.stardewfishing.api.event.StardewFishingEvents;
+import com.bonker.stardewfishing.compat.FishingRealCompat;
 import com.bonker.stardewfishing.common.item.LegendaryCatch;
 import com.bonker.stardewfishing.registry.SFComponentTypes;
 import com.bonker.stardewfishing.registry.SFSoundEvents;
@@ -154,22 +155,35 @@ public class FishingHookLogic {
         ServerLevel level = player.level();
         InteractionHand hand = FishingItemSupport.getRodHand(player);
         ItemStack handItem = hand != null ? player.getItemInHand(hand) : ItemStack.EMPTY;
-        CriteriaTriggers.FISHING_ROD_HOOKED.trigger(player, handItem, hook, rewards);
+        List<ItemStack> standardRewards = new ArrayList<>();
 
         for (ItemStack reward : rewards) {
+            if (reward.isEmpty()) continue;
+
             int exp = (int) ((player.getRandom().nextInt(6) + 1) * SFConfig.getMultiplier(accuracy, data.getEvent().getExpMultiplier()));
             level.addFreshEntity(new ExperienceOrb(level, player.getX(), player.getY() + 0.5, player.getZ() + 0.5, exp));
 
-            if (reward.is(ItemTags.FISHES)) {
-                player.awardStat(Stats.FISH_CAUGHT);
-            }
             if (reward.is(StardewFishing.LEGENDARY_FISH) && !reward.has(SFComponentTypes.LEGENDARY_CATCH)) {
                 reward.set(SFComponentTypes.LEGENDARY_CATCH, new LegendaryCatch(player));
             }
 
+            int entitiesCaught = StardewFishing.FISHING_REAL_INSTALLED
+                    ? FishingRealCompat.fishUpEntities(reward, hook, player)
+                    : 0;
+            if (entitiesCaught >= reward.getCount()) {
+                continue;
+            }
+
+            ItemStack remaining = entitiesCaught == 0 ? reward : reward.copyWithCount(reward.getCount() - entitiesCaught);
+            standardRewards.add(remaining);
+
+            if (remaining.is(ItemTags.FISHES)) {
+                player.awardStat(Stats.FISH_CAUGHT);
+            }
+
             ItemEntity itemEntity;
             if (data.getEvent().isLavaFishing()) {
-                itemEntity = new ItemEntity(level, hook.getX(), hook.getY(), hook.getZ(), reward) {
+                itemEntity = new ItemEntity(level, hook.getX(), hook.getY(), hook.getZ(), remaining) {
                     @Override
                     public boolean displayFireAnimation() {
                         return false;
@@ -180,7 +194,7 @@ public class FishingHookLogic {
                     }
                 };
             } else {
-                itemEntity = new ItemEntity(level, hook.getX(), hook.getY(), hook.getZ(), reward);
+                itemEntity = new ItemEntity(level, hook.getX(), hook.getY(), hook.getZ(), remaining);
             }
             double scale = 0.1;
             double dx = player.getX() - hook.getX();
@@ -188,6 +202,10 @@ public class FishingHookLogic {
             double dz = player.getZ() - hook.getZ();
             itemEntity.setDeltaMovement(dx * scale, dy * scale + Math.sqrt(Math.sqrt(dx * dx + dy * dy + dz * dz)) * 0.08, dz * scale);
             level.addFreshEntity(itemEntity);
+        }
+
+        if (!standardRewards.isEmpty()) {
+            CriteriaTriggers.FISHING_ROD_HOOKED.trigger(player, handItem, hook, standardRewards);
         }
 
         player.level().playSound(null, player, SFSoundEvents.PULL_ITEM, SoundSource.PLAYERS, 1.0F, 1.0F);
