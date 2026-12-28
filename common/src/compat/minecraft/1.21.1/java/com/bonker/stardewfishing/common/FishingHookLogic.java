@@ -5,20 +5,22 @@ import com.bonker.stardewfishing.StardewFishing;
 import com.bonker.stardewfishing.common.init.SFComponentTypes;
 import com.bonker.stardewfishing.common.init.SFItems;
 import com.bonker.stardewfishing.common.init.SFSoundEvents;
+import com.bonker.stardewfishing.common.item.LureBonuses;
 import com.bonker.stardewfishing.common.networking.S2CStartMinigamePacket;
 import com.bonker.stardewfishing.proxy.CobblemonProxy;
-import com.bonker.stardewfishing.proxy.ItemUtils;
 import com.bonker.stardewfishing.proxy.FishingRealProxy;
 import com.bonker.stardewfishing.proxy.HybridAquaticProxy;
+import com.bonker.stardewfishing.proxy.ItemUtils;
 import com.bonker.stardewfishing.proxy.QualityFoodProxy;
 import com.bonker.stardewfishing.server.LockableList;
 import com.bonker.stardewfishing.server.data.FishBehaviorReloadListener;
 import com.bonker.stardewfishing.server.data.FishingHookAttachment;
 import com.bonker.stardewfishing.server.data.MinigameDisabledPlayers;
 import com.bonker.stardewfishing.server.event.StardewMinigameEndedEvent;
+import com.bonker.stardewfishing.server.event.StardewMinigameEvents;
 import com.bonker.stardewfishing.server.event.StardewMinigameModifyRewardsEvent;
 import com.bonker.stardewfishing.server.event.StardewMinigameStartedEvent;
-import com.bonker.stardewfishing.server.event.StardewMinigameEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -38,7 +40,6 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -78,6 +79,7 @@ public class FishingHookLogic {
         ItemStack fishingRod = player.getItemInHand(rodHand);
         StardewMinigameStartedEvent startEvent = new StardewMinigameStartedEvent(player, player.fishing, fishingRod, fish, FishBehaviorReloadListener.getBehavior(fish), fluid.is(FluidTags.LAVA));
 
+        startEvent.setBarSize(startEvent.getBarSize() + LureBonuses.barPixels(ItemUtils.lureLevel(fishingRod)));
         ItemUtils.getAllModifierItems(fishingRod, player.registryAccess()).forEach(stack ->
                 StardewFishing.getModifiers(stack)
                         .ifPresent(modifiers -> modifiers.apply(startEvent)));

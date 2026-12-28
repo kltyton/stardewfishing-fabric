@@ -1,25 +1,27 @@
 package com.bonker.stardewfishing.gameplay;
 
 import com.bonker.stardewfishing.StardewFishing;
+import com.bonker.stardewfishing.common.item.LureBonuses;
 import com.bonker.stardewfishing.gameplay.items.Bobber;
 import com.bonker.stardewfishing.gameplay.items.LegendaryCatch;
 import com.bonker.stardewfishing.mixin.FishingBobberEntityAccessor;
 import com.bonker.stardewfishing.registry.SFComponentTypes;
+import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.FishingBobberEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.inventory.StackReference;
+import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ItemStackParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.screen.slot.Slot;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
-import net.minecraft.util.Hand;
 import net.minecraft.util.ClickType;
-import net.minecraft.screen.slot.Slot;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
 
 import java.text.DateFormat;
@@ -34,10 +36,23 @@ public final class ItemUtils {
     private ItemUtils() {
     }
 
+    public static int lureLevel(ItemStack rod) {
+        var enchantments = rod.getEnchantments();
+        for (var enchantment : enchantments.getEnchantments()) {
+            if (enchantment.matchesKey(Enchantments.LURE)) return enchantments.getLevel(enchantment);
+        }
+        return 0;
+    }
+
     public static ItemStack getBobber(ItemStack fishingRod, RegistryWrapper.WrapperLookup registryAccess) {
         return fishingRod.contains(SFComponentTypes.BOBBER)
                 ? Objects.requireNonNull(fishingRod.get(SFComponentTypes.BOBBER)).item()
                 : ItemStack.EMPTY;
+    }
+
+    public static ItemStack getExtraBobber(ItemStack fishingRod, RegistryWrapper.WrapperLookup registryAccess) {
+        Bobber bobber = fishingRod.get(SFComponentTypes.EXTRA_BOBBER);
+        return bobber == null ? ItemStack.EMPTY : bobber.item();
     }
 
     public static boolean isFishingRod(ItemStack stack) {
@@ -49,21 +64,25 @@ public final class ItemUtils {
     }
 
     public static void setBobber(ItemStack fishingRod, ItemStack bobber, RegistryWrapper.WrapperLookup registryAccess) {
+        setBobber(fishingRod, bobber, registryAccess, false);
+    }
+
+    public static void setBobber(ItemStack fishingRod, ItemStack bobber, RegistryWrapper.WrapperLookup registryAccess, boolean extra) {
+        var type = extra ? SFComponentTypes.EXTRA_BOBBER : SFComponentTypes.BOBBER;
         if (bobber.isEmpty()) {
-            fishingRod.remove(SFComponentTypes.BOBBER);
+            fishingRod.remove(type);
         } else {
-            fishingRod.set(SFComponentTypes.BOBBER, new Bobber(bobber));
+            fishingRod.set(type, new Bobber(bobber.copyWithCount(1)));
         }
     }
 
     public static void damageAttachedBobber(ItemStack fishingRod, ServerPlayerEntity player) {
-        ItemStack bobber = getBobber(fishingRod, player.getRegistryManager());
-        if (bobber.isEmpty()) {
-            return;
+        tryDamageBobber(getBobber(fishingRod, player.getRegistryManager()).copy(), player)
+                .ifPresent(item -> setBobber(fishingRod, item, player.getRegistryManager()));
+        if (lureLevel(fishingRod) > 0) {
+            tryDamageBobber(getExtraBobber(fishingRod, player.getRegistryManager()).copy(), player)
+                    .ifPresent(item -> setBobber(fishingRod, item, player.getRegistryManager(), true));
         }
-
-        tryDamageBobber(bobber, player)
-                .ifPresent(b -> setBobber(fishingRod, b, player.getRegistryManager()));
     }
 
     public static Optional<ItemStack> tryDamageBobber(ItemStack bobber, ServerPlayerEntity player) {
@@ -100,8 +119,10 @@ public final class ItemUtils {
         List<ItemStack> modifiers = new ArrayList<>();
         modifiers.add(fishingRod);
         ItemStack bobber = getBobber(fishingRod, registryAccess);
-        if (!bobber.isEmpty()) {
-            modifiers.add(bobber);
+        if (!bobber.isEmpty()) modifiers.add(bobber);
+        if (lureLevel(fishingRod) > 0) {
+            ItemStack extra = getExtraBobber(fishingRod, registryAccess);
+            if (!extra.isEmpty()) modifiers.add(extra);
         }
         return modifiers;
     }
@@ -144,20 +165,24 @@ public final class ItemUtils {
             return false;
         }
 
-        ItemStack currentBobber = getBobber(fishingRod, player.getRegistryManager());
+        ItemStack primary = getBobber(fishingRod, player.getRegistryManager());
+        ItemStack secondary = getExtraBobber(fishingRod, player.getRegistryManager());
+        boolean extra = LureBonuses.selectExtra(lureLevel(fishingRod),
+                primary.isEmpty(), secondary.isEmpty(), carried.isEmpty());
+        ItemStack currentBobber = extra ? secondary : primary;
         if (isBobber(carried)) {
             if (currentBobber.isEmpty()) {
-                setBobber(fishingRod, carried.copyWithCount(1), player.getRegistryManager());
+                setBobber(fishingRod, carried.copyWithCount(1), player.getRegistryManager(), extra);
                 carried.decrement(1);
                 return true;
             }
             if (carried.getCount() == 1) {
-                setBobber(fishingRod, carried.copy(), player.getRegistryManager());
+                setBobber(fishingRod, carried.copy(), player.getRegistryManager(), extra);
                 cursorReference.set(currentBobber.copy());
                 return true;
             }
         } else if (carried.isEmpty() && !currentBobber.isEmpty()) {
-            setBobber(fishingRod, ItemStack.EMPTY, player.getRegistryManager());
+            setBobber(fishingRod, ItemStack.EMPTY, player.getRegistryManager(), extra);
             cursorReference.set(currentBobber.copy());
             return true;
         }

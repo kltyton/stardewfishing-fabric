@@ -83,8 +83,10 @@ public final class SFNetworking {
         FishingHookLogic.endMinigame(player, success, accuracy, gotChest, event.getQualityBoost(), rod);
 
         ItemStack bobber = FishingItemSupport.getBobber(rod).copy();
+        ItemStack extraBobber = FishingItemSupport.getExtraBobber(rod).copy();
         rod.hurtAndBreak(1, player, broken -> {
             if (!bobber.isEmpty()) player.spawnAtLocation(bobber);
+            if (!extraBobber.isEmpty()) player.spawnAtLocation(extraBobber);
             player.broadcastBreakEvent(hand);
         });
     }

@@ -16,6 +16,11 @@ public final class SFComponentTypes {
                     .codec(Bobber.CODEC)
                     .packetCodec(Bobber.PACKET_CODEC)
                     .build());
+    public static final ComponentType<Bobber> EXTRA_BOBBER =
+            register("extra_bobber", ComponentType.<Bobber>builder()
+                    .codec(Bobber.CODEC)
+                    .packetCodec(Bobber.PACKET_CODEC)
+                    .build());
 
     public static final ComponentType<LegendaryCatch> LEGENDARY_CATCH =
             register("legendary_catch", ComponentType.<LegendaryCatch>builder()

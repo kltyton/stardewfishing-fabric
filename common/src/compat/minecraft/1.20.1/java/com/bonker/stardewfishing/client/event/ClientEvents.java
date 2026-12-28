@@ -25,9 +25,9 @@ import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.sounds.SoundEvent;
@@ -93,6 +93,15 @@ public final class ClientEvents {
                 tooltip.add(Component.translatable("tooltip.stardew_fishing.bobber",
                                 bobber.getDisplayName().copy().withStyle(StardewFishing.LIGHT_COLOR))
                         .withStyle(StardewFishing.DARK_COLOR));
+            }
+            ItemStack extra = FishingItemSupport.getExtraBobber(stack);
+            if (!extra.isEmpty()) {
+                String key = FishingItemSupport.lureLevel(stack) > 0 ? "extra_bobber" : "inactive_bobber";
+                tooltip.add(Component.translatable("tooltip.stardew_fishing." + key, extra.getDisplayName())
+                        .withStyle(StardewFishing.DARK_COLOR));
+            } else if (FishingItemSupport.lureLevel(stack) > 0) {
+                tooltip.add(Component.translatable("tooltip.stardew_fishing.empty_extra_bobber")
+                        .withStyle(StardewFishing.LIGHT_COLOR));
             }
         }
 

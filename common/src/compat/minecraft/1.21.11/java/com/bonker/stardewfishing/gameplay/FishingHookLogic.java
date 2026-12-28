@@ -2,7 +2,9 @@ package com.bonker.stardewfishing.gameplay;
 
 import com.bonker.stardewfishing.SFConfig;
 import com.bonker.stardewfishing.StardewFishing;
+import com.bonker.stardewfishing.common.item.LureBonuses;
 import com.bonker.stardewfishing.data.reload.FishBehaviorReloadListener;
+import com.bonker.stardewfishing.data.reload.MinigameModifiersReloadListener;
 import com.bonker.stardewfishing.data.reload.MinigameDisabledPlayers;
 import com.bonker.stardewfishing.gameplay.minigame.FishingHookAttachment;
 import com.bonker.stardewfishing.gameplay.minigame.StardewMinigameEndedEvent;
@@ -10,8 +12,8 @@ import com.bonker.stardewfishing.gameplay.minigame.StardewMinigameEvents;
 import com.bonker.stardewfishing.gameplay.minigame.StardewMinigameModifyRewardsEvent;
 import com.bonker.stardewfishing.gameplay.minigame.StardewMinigameStartedEvent;
 import com.bonker.stardewfishing.network.SFNetworking;
-import com.bonker.stardewfishing.registry.SFSoundEvents;
 import com.bonker.stardewfishing.registry.SFItems;
+import com.bonker.stardewfishing.registry.SFSoundEvents;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
@@ -77,9 +79,13 @@ public final class FishingHookLogic {
                 player, player.fishHook, fishingRod, fish,
                 FishBehaviorReloadListener.getBehavior(fish), fluid.isIn(FluidTags.LAVA));
 
-        ItemUtils.getAllModifierItems(fishingRod, player.getRegistryManager()).forEach(stack ->
-                StardewFishing.getModifiers(stack)
-                        .ifPresent(modifiers -> modifiers.apply(startEvent)));
+        startEvent.setBarSize(startEvent.getBarSize() + LureBonuses.barPixels(ItemUtils.lureLevel(fishingRod)));
+        // An integrated server shares a JVM with the client, but owns the datapack values.
+        var modifiers = MinigameModifiersReloadListener.getOrCreate().getData();
+        for (ItemStack stack : ItemUtils.getAllModifierItems(fishingRod, player.getRegistryManager())) {
+            MinigameModifiers modifier = modifiers.get(stack.getItem());
+            if (modifier != null) modifier.apply(startEvent);
+        }
 
         data.setEvent(startEvent);
         StardewMinigameEvents.STARTED.invoker().onStart(startEvent);

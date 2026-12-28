@@ -32,8 +32,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import org.lwjgl.glfw.GLFW;
 
-import org.jetbrains.annotations.Nullable;
 import java.util.List;
+import org.jetbrains.annotations.Nullable;
 
 public class StardewFishingClient implements ClientModInitializer {
     public static final KeyMapping MINIGAME_BUTTON = new ScreenKeyMapping(
@@ -90,7 +90,7 @@ public class StardewFishingClient implements ClientModInitializer {
 
         // LOWEST priority: rod bobber and rod modifiers
         if (ItemUtils.isFishingRod(stack)) {
-            if (!StardewFishing.TIDE_INSTALLED && Minecraft.getInstance().player != null) {
+            if (Minecraft.getInstance().player != null) {
                 ItemStack bobber = ItemUtils.getBobber(stack, Minecraft.getInstance().player.registryAccess());
 
                 if (bobber.isEmpty()) {
@@ -99,6 +99,15 @@ public class StardewFishingClient implements ClientModInitializer {
                 } else {
                     tooltip.add(Component.translatable("tooltip.stardew_fishing.bobber", bobber.getDisplayName().copy().withStyle(StardewFishing.LIGHT_COLOR))
                             .withStyle(StardewFishing.DARK_COLOR));
+                }
+                ItemStack extra = ItemUtils.getExtraBobber(stack, Minecraft.getInstance().player.registryAccess());
+                if (!extra.isEmpty()) {
+                    String key = ItemUtils.lureLevel(stack) > 0 ? "extra_bobber" : "inactive_bobber";
+                    tooltip.add(Component.translatable("tooltip.stardew_fishing." + key, extra.getDisplayName())
+                            .withStyle(StardewFishing.DARK_COLOR));
+                } else if (ItemUtils.lureLevel(stack) > 0) {
+                    tooltip.add(Component.translatable("tooltip.stardew_fishing.empty_extra_bobber")
+                            .withStyle(StardewFishing.LIGHT_COLOR));
                 }
             }
         }

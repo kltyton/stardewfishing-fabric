@@ -15,6 +15,9 @@ public class SFComponentTypes {
     public static final DataComponentType<Bobber> BOBBER = Registry.register(
             BuiltInRegistries.DATA_COMPONENT_TYPE, StardewFishing.identifier("bobber"),
             DataComponentType.<Bobber>builder().persistent(Bobber.CODEC).networkSynchronized(Bobber.STREAM_CODEC).build());
+    public static final DataComponentType<Bobber> EXTRA_BOBBER = Registry.register(
+            BuiltInRegistries.DATA_COMPONENT_TYPE, StardewFishing.identifier("extra_bobber"),
+            DataComponentType.<Bobber>builder().persistent(Bobber.CODEC).networkSynchronized(Bobber.STREAM_CODEC).build());
 
     public static final DataComponentType<LegendaryCatch> LEGENDARY_CATCH = Registry.register(
             BuiltInRegistries.DATA_COMPONENT_TYPE, StardewFishing.identifier("legendary_catch"),

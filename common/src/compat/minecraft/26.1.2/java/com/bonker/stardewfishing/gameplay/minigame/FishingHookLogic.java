@@ -1,21 +1,24 @@
 package com.bonker.stardewfishing.gameplay.minigame;
 
-import com.bonker.stardewfishing.config.SFConfig;
 import com.bonker.stardewfishing.StardewFishing;
 import com.bonker.stardewfishing.api.event.StardewFishingEvents;
-import com.bonker.stardewfishing.compat.FishingRealCompat;
-import com.bonker.stardewfishing.common.item.LegendaryCatch;
-import com.bonker.stardewfishing.registry.SFComponentTypes;
-import com.bonker.stardewfishing.registry.SFSoundEvents;
-import com.bonker.stardewfishing.network.S2CStartMinigamePacket;
-import com.bonker.stardewfishing.common.item.FishingItemSupport;
-import com.bonker.stardewfishing.server.fishing.LockableList;
-import com.bonker.stardewfishing.server.resource.FishBehaviorReloadListener;
-import com.bonker.stardewfishing.server.fishing.FishingHookAttachment;
-import com.bonker.stardewfishing.server.persistence.MinigameDisabledPlayers;
 import com.bonker.stardewfishing.api.event.StardewMinigameEndedEvent;
 import com.bonker.stardewfishing.api.event.StardewMinigameModifyRewardsEvent;
 import com.bonker.stardewfishing.api.event.StardewMinigameStartedEvent;
+import com.bonker.stardewfishing.common.item.FishingItemSupport;
+import com.bonker.stardewfishing.common.item.LegendaryCatch;
+import com.bonker.stardewfishing.common.item.LureBonuses;
+import com.bonker.stardewfishing.compat.FishingRealCompat;
+import com.bonker.stardewfishing.config.SFConfig;
+import com.bonker.stardewfishing.network.S2CStartMinigamePacket;
+import com.bonker.stardewfishing.registry.SFComponentTypes;
+import com.bonker.stardewfishing.registry.SFSoundEvents;
+import com.bonker.stardewfishing.server.fishing.FishingHookAttachment;
+import com.bonker.stardewfishing.server.fishing.LockableList;
+import com.bonker.stardewfishing.server.persistence.MinigameDisabledPlayers;
+import com.bonker.stardewfishing.server.resource.FishBehaviorReloadListener;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -24,8 +27,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -76,6 +77,7 @@ public class FishingHookLogic {
         ItemStack fishingRod = player.getItemInHand(rodHand);
         StardewMinigameStartedEvent startEvent = new StardewMinigameStartedEvent(player, player.fishing, fishingRod, fish, FishBehaviorReloadListener.getBehavior(fish), fluid.is(FluidTags.LAVA));
 
+        startEvent.setBarSize(startEvent.getBarSize() + LureBonuses.barPixels(FishingItemSupport.lureLevel(fishingRod)));
         FishingItemSupport.getAllModifierItems(fishingRod, player.registryAccess()).forEach(stack ->
                 StardewFishing.getModifiers(stack)
                         .ifPresent(modifiers -> modifiers.apply(startEvent)));

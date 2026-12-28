@@ -62,13 +62,19 @@ public class FishingMinigame {
 
         InteractionHand hand = ItemUtils.getRodHand(player);
         if (hand != null) {
-            ItemStack bobber = ItemUtils.getBobber(player.getItemInHand(hand), player.registryAccess());
-
-            if (bobber.is(SFItems.SONAR_BOBBER.get())) {
-                hasSonarBobber = true;
-            } else if (bobber.is(SFItems.TREASURE_BOBBER.get())) {
-                hasTreasureBobber = true;
+            ItemStack rod = player.getItemInHand(hand);
+            applyBobber(ItemUtils.getBobber(rod, player.registryAccess()));
+            if (ItemUtils.lureLevel(rod) > 0) {
+                applyBobber(ItemUtils.getExtraBobber(rod, player.registryAccess()));
             }
+        }
+    }
+
+    private void applyBobber(ItemStack bobber) {
+        if (bobber.is(SFItems.SONAR_BOBBER.get())) {
+            hasSonarBobber = true;
+        } else if (bobber.is(SFItems.TREASURE_BOBBER.get())) {
+            hasTreasureBobber = true;
         }
     }
 

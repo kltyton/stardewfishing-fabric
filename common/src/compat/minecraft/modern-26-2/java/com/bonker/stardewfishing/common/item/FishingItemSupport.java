@@ -2,8 +2,6 @@ package com.bonker.stardewfishing.common.item;
 
 import com.bonker.stardewfishing.StardewFishing;
 import com.bonker.stardewfishing.registry.SFComponentTypes;
-import com.bonker.stardewfishing.common.item.Bobber;
-import com.bonker.stardewfishing.common.item.LegendaryCatch;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -16,6 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.Vec3;
 
 import java.text.DateFormat;
@@ -28,10 +27,24 @@ import java.util.Optional;
 public final class FishingItemSupport {
     private FishingItemSupport() {
     }
+
+    public static int lureLevel(ItemStack rod) {
+        var enchantments = rod.getEnchantments();
+        for (var enchantment : enchantments.keySet()) {
+            if (enchantment.is(Enchantments.LURE)) return enchantments.getLevel(enchantment);
+        }
+        return 0;
+    }
+
     public static ItemStack getBobber(ItemStack fishingRod, HolderLookup.Provider registryAccess) {
         return fishingRod.has(SFComponentTypes.BOBBER) ?
                 Objects.requireNonNull(fishingRod.get(SFComponentTypes.BOBBER)).item() :
                 ItemStack.EMPTY;
+    }
+
+    public static ItemStack getExtraBobber(ItemStack fishingRod, HolderLookup.Provider registryAccess) {
+        Bobber bobber = fishingRod.get(SFComponentTypes.EXTRA_BOBBER);
+        return bobber == null ? ItemStack.EMPTY : bobber.item();
     }
 
     public static boolean isFishingRod(ItemStack stack) {
@@ -43,21 +56,25 @@ public final class FishingItemSupport {
     }
 
     public static void setBobber(ItemStack fishingRod, ItemStack bobber, HolderLookup.Provider registryAccess) {
+        setBobber(fishingRod, bobber, registryAccess, false);
+    }
+
+    public static void setBobber(ItemStack fishingRod, ItemStack bobber, HolderLookup.Provider registryAccess, boolean extra) {
+        var type = extra ? SFComponentTypes.EXTRA_BOBBER : SFComponentTypes.BOBBER;
         if (bobber.isEmpty()) {
-            fishingRod.remove(SFComponentTypes.BOBBER);
+            fishingRod.remove(type);
         } else {
-            fishingRod.set(SFComponentTypes.BOBBER, new Bobber(bobber));
+            fishingRod.set(type, new Bobber(bobber.copyWithCount(1)));
         }
     }
 
     public static void damageAttachedBobber(ItemStack fishingRod, ServerPlayer player) {
-        ItemStack bobber = getBobber(fishingRod, player.registryAccess());
-        if (bobber.isEmpty()) {
-            return;
+        tryDamageBobber(getBobber(fishingRod, player.registryAccess()).copy(), player)
+                .ifPresent(item -> setBobber(fishingRod, item, player.registryAccess()));
+        if (lureLevel(fishingRod) > 0) {
+            tryDamageBobber(getExtraBobber(fishingRod, player.registryAccess()).copy(), player)
+                    .ifPresent(item -> setBobber(fishingRod, item, player.registryAccess(), true));
         }
-
-        tryDamageBobber(bobber, player)
-                .ifPresent(b -> setBobber(fishingRod, b, player.registryAccess()));
     }
 
     public static Optional<ItemStack> tryDamageBobber(ItemStack bobber, ServerPlayer player) {
@@ -90,9 +107,11 @@ public final class FishingItemSupport {
     public static List<ItemStack> getAllModifierItems(ItemStack fishingRod, HolderLookup.Provider registryAccess) {
         List<ItemStack> modifiers = new ArrayList<>();
         modifiers.add(fishingRod);
-        ItemStack bobber = FishingItemSupport.getBobber(fishingRod, registryAccess);
-        if (!bobber.isEmpty()) {
-            modifiers.add(bobber);
+        ItemStack bobber = getBobber(fishingRod, registryAccess);
+        if (!bobber.isEmpty()) modifiers.add(bobber);
+        if (lureLevel(fishingRod) > 0) {
+            ItemStack extra = getExtraBobber(fishingRod, registryAccess);
+            if (!extra.isEmpty()) modifiers.add(extra);
         }
         return modifiers;
     }

@@ -22,8 +22,10 @@ public abstract class FishingRodItemMixin {
                                                                           @Local(argsOnly = true) Player player,
                                                                           @Local(argsOnly = true) InteractionHand hand) {
         ItemStack bobber = FishingItemSupport.getBobber(player.getItemInHand(hand)).copy();
+        ItemStack extraBobber = FishingItemSupport.getExtraBobber(player.getItemInHand(hand)).copy();
         return entity -> {
             if (!bobber.isEmpty()) player.spawnAtLocation(bobber);
+            if (!extraBobber.isEmpty()) player.spawnAtLocation(extraBobber);
             original.accept(entity);
         };
     }

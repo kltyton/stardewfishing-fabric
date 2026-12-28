@@ -19,6 +19,7 @@ import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.Vec3;
 
 import java.text.DateFormat;
@@ -32,8 +33,21 @@ public final class FishingItemSupport {
     private FishingItemSupport() {
     }
 
+    public static int lureLevel(ItemStack rod) {
+        var enchantments = rod.getEnchantments();
+        for (var enchantment : enchantments.keySet()) {
+            if (enchantment.is(Enchantments.LURE)) return enchantments.getLevel(enchantment);
+        }
+        return 0;
+    }
+
     public static ItemStack getBobber(ItemStack fishingRod, HolderLookup.Provider registryAccess) {
         Bobber bobber = fishingRod.get(SFComponentTypes.BOBBER);
+        return bobber == null ? ItemStack.EMPTY : bobber.item();
+    }
+
+    public static ItemStack getExtraBobber(ItemStack fishingRod, HolderLookup.Provider registryAccess) {
+        Bobber bobber = fishingRod.get(SFComponentTypes.EXTRA_BOBBER);
         return bobber == null ? ItemStack.EMPTY : bobber.item();
     }
 
@@ -46,10 +60,15 @@ public final class FishingItemSupport {
     }
 
     public static void setBobber(ItemStack fishingRod, ItemStack bobber, HolderLookup.Provider registryAccess) {
+        setBobber(fishingRod, bobber, registryAccess, false);
+    }
+
+    public static void setBobber(ItemStack fishingRod, ItemStack bobber, HolderLookup.Provider registryAccess, boolean extra) {
+        var type = extra ? SFComponentTypes.EXTRA_BOBBER : SFComponentTypes.BOBBER;
         if (bobber.isEmpty()) {
-            fishingRod.remove(SFComponentTypes.BOBBER);
+            fishingRod.remove(type);
         } else {
-            fishingRod.set(SFComponentTypes.BOBBER, new Bobber(bobber.copyWithCount(1)));
+            fishingRod.set(type, new Bobber(bobber.copyWithCount(1)));
         }
     }
 
@@ -61,29 +80,33 @@ public final class FishingItemSupport {
             return false;
         }
 
-        ItemStack currentBobber = getBobber(fishingRod, player.registryAccess());
+        ItemStack primary = getBobber(fishingRod, player.registryAccess());
+        ItemStack secondary = getExtraBobber(fishingRod, player.registryAccess());
+        boolean extra = LureBonuses.selectExtra(lureLevel(fishingRod),
+                primary.isEmpty(), secondary.isEmpty(), carried.isEmpty());
+        ItemStack currentBobber = extra ? secondary : primary;
         boolean equipped = true;
         boolean handled = false;
         if (isBobber(carried)) {
             if (currentBobber.isEmpty()) {
-                setBobber(fishingRod, carried, player.registryAccess());
+                setBobber(fishingRod, carried, player.registryAccess(), extra);
                 carried.shrink(1);
                 handled = true;
             } else if (carried.getCount() == 1) {
-                setBobber(fishingRod, carried, player.registryAccess());
+                setBobber(fishingRod, carried, player.registryAccess(), extra);
                 carriedSlotAccess.set(currentBobber.copy());
                 handled = true;
             } else if (ItemStack.isSameItemSameComponents(carried, currentBobber)) {
                 int transferAmount = Math.min(carried.getMaxStackSize() - carried.getCount(), currentBobber.getCount());
                 if (transferAmount > 0) {
-                    setBobber(fishingRod, currentBobber.copyWithCount(currentBobber.getCount() - transferAmount), player.registryAccess());
+                    setBobber(fishingRod, currentBobber.copyWithCount(currentBobber.getCount() - transferAmount), player.registryAccess(), extra);
                     carried.grow(transferAmount);
                     handled = true;
                     equipped = false;
                 }
             }
         } else if (!currentBobber.isEmpty() && carried.isEmpty()) {
-            setBobber(fishingRod, ItemStack.EMPTY, player.registryAccess());
+            setBobber(fishingRod, ItemStack.EMPTY, player.registryAccess(), extra);
             carriedSlotAccess.set(currentBobber.copy());
             handled = true;
             equipped = false;
@@ -96,11 +119,12 @@ public final class FishingItemSupport {
     }
 
     public static void damageAttachedBobber(ItemStack fishingRod, ServerPlayer player) {
-        ItemStack bobber = getBobber(fishingRod, player.registryAccess());
-        if (bobber.isEmpty()) {
-            return;
+        tryDamageBobber(getBobber(fishingRod, player.registryAccess()).copy(), player)
+                .ifPresent(item -> setBobber(fishingRod, item, player.registryAccess()));
+        if (lureLevel(fishingRod) > 0) {
+            tryDamageBobber(getExtraBobber(fishingRod, player.registryAccess()).copy(), player)
+                    .ifPresent(item -> setBobber(fishingRod, item, player.registryAccess(), true));
         }
-        tryDamageBobber(bobber, player).ifPresent(damaged -> setBobber(fishingRod, damaged, player.registryAccess()));
     }
 
     public static Optional<ItemStack> tryDamageBobber(ItemStack bobber, ServerPlayer player) {
@@ -135,8 +159,10 @@ public final class FishingItemSupport {
         List<ItemStack> modifiers = new ArrayList<>();
         modifiers.add(fishingRod);
         ItemStack bobber = getBobber(fishingRod, registryAccess);
-        if (!bobber.isEmpty()) {
-            modifiers.add(bobber);
+        if (!bobber.isEmpty()) modifiers.add(bobber);
+        if (lureLevel(fishingRod) > 0) {
+            ItemStack extra = getExtraBobber(fishingRod, registryAccess);
+            if (!extra.isEmpty()) modifiers.add(extra);
         }
         return modifiers;
     }

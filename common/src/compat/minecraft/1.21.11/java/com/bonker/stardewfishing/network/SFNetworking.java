@@ -1,6 +1,7 @@
 package com.bonker.stardewfishing.network;
 
 import com.bonker.stardewfishing.StardewFishing;
+import com.bonker.stardewfishing.data.reload.MinigameModifiersReloadListener;
 import com.bonker.stardewfishing.gameplay.FishingHookLogic;
 import com.bonker.stardewfishing.gameplay.ItemUtils;
 import com.bonker.stardewfishing.gameplay.MinigameModifiers;
@@ -45,9 +46,7 @@ public final class SFNetworking {
 
     public static void syncModifiersToPlayer(ServerPlayerEntity player) {
         sendToPlayer(player, new S2CSyncModifiersPayload(
-                StardewFishing.ModifiersAccess.getData() == null
-                        ? Map.of()
-                        : StardewFishing.ModifiersAccess.getData()));
+                Map.copyOf(MinigameModifiersReloadListener.getOrCreate().getData())));
     }
 
     public record C2SCompleteMinigamePayload(boolean success, double accuracy, boolean gotChest)
@@ -88,9 +87,13 @@ public final class SFNetworking {
             FishingHookLogic.endMinigame(player, success, accuracy, gotChest, qualityBoost, fishingRod);
 
             ItemStack bobber = ItemUtils.getBobber(fishingRod, player.getRegistryManager()).copy();
+            ItemStack extraBobber = ItemUtils.getExtraBobber(fishingRod, player.getRegistryManager()).copy();
             fishingRod.damage(1, player.getEntityWorld(), player, item -> {
                 if (!bobber.isEmpty()) {
                     player.dropItem(bobber, false);
+                }
+                if (!extraBobber.isEmpty()) {
+                    player.dropItem(extraBobber, false);
                 }
                 player.sendEquipmentBreakStatus(item, hand.getEquipmentSlot());
             });

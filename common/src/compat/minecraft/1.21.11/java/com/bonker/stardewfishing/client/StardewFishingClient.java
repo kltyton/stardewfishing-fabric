@@ -5,8 +5,8 @@ import com.bonker.stardewfishing.StardewFishing;
 import com.bonker.stardewfishing.gameplay.ItemUtils;
 import com.bonker.stardewfishing.gameplay.blocks.FishDisplayBlock;
 import com.bonker.stardewfishing.network.SFNetworking;
-import com.bonker.stardewfishing.registry.SFBlocks;
 import com.bonker.stardewfishing.registry.SFBlockEntities;
+import com.bonker.stardewfishing.registry.SFBlocks;
 import com.bonker.stardewfishing.registry.SFItems;
 import com.bonker.stardewfishing.registry.SFParticles;
 import net.fabricmc.api.ClientModInitializer;
@@ -101,6 +101,15 @@ public final class StardewFishingClient implements ClientModInitializer {
                 tooltip.add(Text.translatable("tooltip.stardew_fishing.bobber",
                                 bobber.getName().copy().setStyle(StardewFishing.LIGHT_COLOR))
                         .setStyle(StardewFishing.DARK_COLOR));
+            }
+            ItemStack extra = ItemUtils.getExtraBobber(stack, client.world.getRegistryManager());
+            if (!extra.isEmpty()) {
+                String key = ItemUtils.lureLevel(stack) > 0 ? "extra_bobber" : "inactive_bobber";
+                tooltip.add(Text.translatable("tooltip.stardew_fishing." + key, extra.getName())
+                        .setStyle(StardewFishing.DARK_COLOR));
+            } else if (ItemUtils.lureLevel(stack) > 0) {
+                tooltip.add(Text.translatable("tooltip.stardew_fishing.empty_extra_bobber")
+                        .setStyle(StardewFishing.LIGHT_COLOR));
             }
         }
 

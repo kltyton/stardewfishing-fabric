@@ -33,8 +33,12 @@ public class CommonEvents {
     public static void onPlayerDestroyItem(ServerPlayer player, ItemStack original) {
         if (FishingItemSupport.isFishingRod(original)) {
             ItemStack bobber = FishingItemSupport.getBobber(original, player.registryAccess());
+            ItemStack extraBobber = FishingItemSupport.getExtraBobber(original, player.registryAccess());
             if (!bobber.isEmpty()) {
                 player.spawnAtLocation((ServerLevel) player.level(), bobber);
+            }
+            if (!extraBobber.isEmpty()) {
+                player.spawnAtLocation((ServerLevel) player.level(), extraBobber);
             }
         }
     }

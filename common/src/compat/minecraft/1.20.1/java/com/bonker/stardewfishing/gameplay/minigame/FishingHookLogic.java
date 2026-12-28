@@ -5,18 +5,19 @@ import com.bonker.stardewfishing.api.event.StardewFishingEvents;
 import com.bonker.stardewfishing.api.event.StardewMinigameEndedEvent;
 import com.bonker.stardewfishing.api.event.StardewMinigameModifyRewardsEvent;
 import com.bonker.stardewfishing.api.event.StardewMinigameStartedEvent;
-import com.bonker.stardewfishing.config.SFConfig;
 import com.bonker.stardewfishing.common.item.FishingItemSupport;
-import com.bonker.stardewfishing.network.S2CStartMinigamePacket;
-import com.bonker.stardewfishing.network.SFNetworking;
+import com.bonker.stardewfishing.common.item.LureBonuses;
 import com.bonker.stardewfishing.compat.FishingRealCompat;
 import com.bonker.stardewfishing.compat.HybridAquaticCompat;
 import com.bonker.stardewfishing.compat.JobsAddonCompat;
+import com.bonker.stardewfishing.config.SFConfig;
+import com.bonker.stardewfishing.network.S2CStartMinigamePacket;
+import com.bonker.stardewfishing.network.SFNetworking;
 import com.bonker.stardewfishing.registry.SFSoundEvents;
-import com.bonker.stardewfishing.server.resource.FishBehaviorReloadListener;
 import com.bonker.stardewfishing.server.fishing.FishingHookState;
 import com.bonker.stardewfishing.server.fishing.LockableList;
 import com.bonker.stardewfishing.server.persistence.MinigameDisabledPlayers;
+import com.bonker.stardewfishing.server.resource.FishBehaviorReloadListener;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
@@ -90,6 +91,7 @@ public final class FishingHookLogic {
         ItemStack rod = player.getItemInHand(hand);
         StardewMinigameStartedEvent event = new StardewMinigameStartedEvent(
                 player, hook, rod, fish, behavior, fluid.is(FluidTags.LAVA));
+        event.setBarSize(event.getBarSize() + LureBonuses.barPixels(FishingItemSupport.lureLevel(rod)));
         FishingItemSupport.getAllModifierItems(rod).forEach(modifier ->
                 StardewFishing.getServerModifiers(modifier).ifPresent(value -> value.apply(event)));
         state.stardewFishing$setEvent(event);

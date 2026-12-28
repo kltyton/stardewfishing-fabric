@@ -1,13 +1,13 @@
 package com.bonker.stardewfishing.client;
 
-import com.bonker.stardewfishing.common.config.SFConfig;
 import com.bonker.stardewfishing.StardewFishing;
-import com.bonker.stardewfishing.client.ui.animation.Animation;
 import com.bonker.stardewfishing.client.render.GuiRenderSupport;
+import com.bonker.stardewfishing.client.ui.animation.Animation;
 import com.bonker.stardewfishing.client.ui.animation.Shake;
 import com.bonker.stardewfishing.client.ui.layout.ContainerOverlayLayout;
-import com.bonker.stardewfishing.registry.SFSoundEvents;
+import com.bonker.stardewfishing.common.config.SFConfig;
 import com.bonker.stardewfishing.common.item.FishingItemSupport;
+import com.bonker.stardewfishing.registry.SFSoundEvents;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import net.minecraft.client.Minecraft;
@@ -154,6 +154,11 @@ public class RodTooltipHandler {
 
             GuiRenderSupport.blitF(guiGraphics, RenderPipelines.GUI_TEXTURED, TEXTURE, x - 35, y - 12, 0, 0, 29, 27);
             GuiRenderSupport.renderItemF(guiGraphics, FishingItemSupport.getBobber(stack, Minecraft.getInstance().level.registryAccess()), x - 30, y - 8);
+            ItemStack extra = FishingItemSupport.getExtraBobber(stack, Minecraft.getInstance().level.registryAccess());
+            if (FishingItemSupport.lureLevel(stack) > 0 || !extra.isEmpty()) {
+                GuiRenderSupport.blitF(guiGraphics, RenderPipelines.GUI_TEXTURED, TEXTURE, x - 64, y - 12, 0, 0, 29, 27);
+                GuiRenderSupport.renderItemF(guiGraphics, extra, x - 59, y - 8);
+            }
 
             guiGraphics.pose().popMatrix();
         }

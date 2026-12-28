@@ -51,7 +51,9 @@ public record C2SCompleteMinigamePacket(boolean success, double accuracy, boolea
             ItemStack rodCache = fishingRod.copy();
             fishingRod.hurtAndBreak(1, player.serverLevel(), player, item -> {
                 ItemStack bobber = ItemUtils.getBobber(rodCache, player.registryAccess());
+                ItemStack extraBobber = ItemUtils.getExtraBobber(rodCache, player.registryAccess());
                 if (!bobber.isEmpty()) player.spawnAtLocation(bobber);
+                if (!extraBobber.isEmpty()) player.spawnAtLocation(extraBobber);
                 player.onEquippedItemBroken(item, LivingEntity.getSlotForHand(hand));
             });
         }

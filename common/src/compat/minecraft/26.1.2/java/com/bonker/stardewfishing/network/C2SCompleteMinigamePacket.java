@@ -50,9 +50,13 @@ public record C2SCompleteMinigamePacket(boolean success, double accuracy, boolea
             int qualityBoost = FishingHookAttachment.get(hook).getEvent().getQualityBoost();
             FishingHookLogic.endMinigame(player, success, accuracy, gotChest, qualityBoost, fishingRod);
             ItemStack attachedBobber = FishingItemSupport.getBobber(fishingRod, player.registryAccess()).copy();
+            ItemStack extraBobber = FishingItemSupport.getExtraBobber(fishingRod, player.registryAccess()).copy();
             fishingRod.hurtAndBreak(1, player.level(), player, item -> {
                 if (!attachedBobber.isEmpty()) {
                     player.spawnAtLocation(player.level(), attachedBobber);
+                }
+                if (!extraBobber.isEmpty()) {
+                    player.spawnAtLocation(player.level(), extraBobber);
                 }
                 player.onEquippedItemBroken(item, hand.asEquipmentSlot());
             });

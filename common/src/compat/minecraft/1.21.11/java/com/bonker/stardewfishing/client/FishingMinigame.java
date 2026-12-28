@@ -1,9 +1,9 @@
 package com.bonker.stardewfishing.client;
 
+import com.bonker.stardewfishing.gameplay.ItemUtils;
+import com.bonker.stardewfishing.network.SFNetworking.S2CStartMinigamePayload;
 import com.bonker.stardewfishing.registry.SFItems;
 import com.bonker.stardewfishing.registry.SFSoundEvents;
-import com.bonker.stardewfishing.network.SFNetworking.S2CStartMinigamePayload;
-import com.bonker.stardewfishing.gameplay.ItemUtils;
 import java.util.Random;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -61,13 +61,19 @@ public class FishingMinigame {
 
         Hand hand = ItemUtils.getRodHand(player);
         if (hand != null) {
-            ItemStack bobber = ItemUtils.getBobber(player.getStackInHand(hand), player.getRegistryManager());
-
-            if (bobber.isOf(SFItems.SONAR_BOBBER)) {
-                hasSonarBobber = true;
-            } else if (bobber.isOf(SFItems.TREASURE_BOBBER)) {
-                hasTreasureBobber = true;
+            ItemStack rod = player.getStackInHand(hand);
+            applyBobber(ItemUtils.getBobber(rod, player.getRegistryManager()));
+            if (ItemUtils.lureLevel(rod) > 0) {
+                applyBobber(ItemUtils.getExtraBobber(rod, player.getRegistryManager()));
             }
+        }
+    }
+
+    private void applyBobber(ItemStack bobber) {
+        if (bobber.isOf(SFItems.SONAR_BOBBER)) {
+            hasSonarBobber = true;
+        } else if (bobber.isOf(SFItems.TREASURE_BOBBER)) {
+            hasTreasureBobber = true;
         }
     }
 

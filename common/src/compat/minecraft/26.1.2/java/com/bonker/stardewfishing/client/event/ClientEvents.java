@@ -11,14 +11,15 @@ import com.bonker.stardewfishing.client.tooltip.RodTooltipHandler;
 import com.bonker.stardewfishing.common.block.FishDisplayBlock;
 import com.bonker.stardewfishing.common.item.FishingItemSupport;
 import com.bonker.stardewfishing.config.SFConfig;
+import com.bonker.stardewfishing.mixin.client.AbstractContainerScreenAccessor;
 import com.bonker.stardewfishing.network.S2CStartMinigamePacket;
 import com.bonker.stardewfishing.network.S2CSyncModifiersPacket;
-import com.bonker.stardewfishing.mixin.client.AbstractContainerScreenAccessor;
 import com.bonker.stardewfishing.registry.SFBlockEntities;
 import com.bonker.stardewfishing.registry.SFBlocks;
 import com.bonker.stardewfishing.registry.SFItems;
 import com.bonker.stardewfishing.registry.SFParticles;
 import com.bonker.stardewfishing.registry.SFSoundEvents;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -27,7 +28,6 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -99,6 +99,15 @@ public final class ClientEvents {
                 tooltip.add(Component.translatable("tooltip.stardew_fishing.bobber",
                                 bobber.getDisplayName().copy().withStyle(StardewFishing.LIGHT_COLOR))
                         .withStyle(StardewFishing.DARK_COLOR));
+            }
+            ItemStack extra = FishingItemSupport.getExtraBobber(stack, minecraft.level.registryAccess());
+            if (!extra.isEmpty()) {
+                String key = FishingItemSupport.lureLevel(stack) > 0 ? "extra_bobber" : "inactive_bobber";
+                tooltip.add(Component.translatable("tooltip.stardew_fishing." + key, extra.getDisplayName())
+                        .withStyle(StardewFishing.DARK_COLOR));
+            } else if (FishingItemSupport.lureLevel(stack) > 0) {
+                tooltip.add(Component.translatable("tooltip.stardew_fishing.empty_extra_bobber")
+                        .withStyle(StardewFishing.LIGHT_COLOR));
             }
         }
 

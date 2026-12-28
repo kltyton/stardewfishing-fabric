@@ -1,6 +1,7 @@
 package com.bonker.stardewfishing.mixin;
 
 import com.bonker.stardewfishing.SFConfig;
+import com.bonker.stardewfishing.common.item.LureBonuses;
 import com.bonker.stardewfishing.proxy.ItemUtils;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -21,27 +22,31 @@ public abstract class AbstractContainerMenuMixin {
         if (!SFConfig.isInventoryEquippingEnabled() || action != ClickAction.SECONDARY
                 || !ItemUtils.isFishingRod(slotItem)) return;
 
-        ItemStack current = ItemUtils.getBobber(slotItem, player.registryAccess());
+        ItemStack primary = ItemUtils.getBobber(slotItem, player.registryAccess());
+        ItemStack secondary = ItemUtils.getExtraBobber(slotItem, player.registryAccess());
+        boolean extra = LureBonuses.selectExtra(ItemUtils.lureLevel(slotItem),
+                primary.isEmpty(), secondary.isEmpty(), carried.isEmpty());
+        ItemStack current = extra ? secondary : primary;
         AbstractContainerMenu menu = (AbstractContainerMenu) (Object) this;
         if (ItemUtils.isBobber(carried)) {
             if (current.isEmpty()) {
-                ItemUtils.setBobber(slotItem, carried.copyWithCount(1), player.registryAccess());
+                ItemUtils.setBobber(slotItem, carried.copyWithCount(1), player.registryAccess(), extra);
                 carried.shrink(1);
                 cir.setReturnValue(true);
             } else if (carried.getCount() == 1) {
-                ItemUtils.setBobber(slotItem, carried.copyWithCount(1), player.registryAccess());
+                ItemUtils.setBobber(slotItem, carried.copyWithCount(1), player.registryAccess(), extra);
                 menu.setCarried(current.copy());
                 cir.setReturnValue(true);
             } else if (ItemStack.isSameItemSameComponents(carried, current)) {
                 int amount = Math.min(carried.getMaxStackSize() - carried.getCount(), current.getCount());
                 if (amount > 0) {
-                    ItemUtils.setBobber(slotItem, current.copyWithCount(current.getCount() - amount), player.registryAccess());
+                    ItemUtils.setBobber(slotItem, current.copyWithCount(current.getCount() - amount), player.registryAccess(), extra);
                     carried.grow(amount);
                     cir.setReturnValue(true);
                 }
             }
         } else if (carried.isEmpty() && !current.isEmpty()) {
-            ItemUtils.setBobber(slotItem, ItemStack.EMPTY, player.registryAccess());
+            ItemUtils.setBobber(slotItem, ItemStack.EMPTY, player.registryAccess(), extra);
             menu.setCarried(current.copy());
             cir.setReturnValue(true);
         }

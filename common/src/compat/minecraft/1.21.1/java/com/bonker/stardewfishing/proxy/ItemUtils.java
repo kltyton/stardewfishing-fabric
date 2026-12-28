@@ -2,6 +2,7 @@ package com.bonker.stardewfishing.proxy;
 
 import com.bonker.stardewfishing.StardewFishing;
 import com.bonker.stardewfishing.common.init.SFComponentTypes;
+import com.bonker.stardewfishing.common.item.LureBonuses;
 import com.bonker.stardewfishing.common.items.LegendaryCatch;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -15,12 +16,21 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.Vec3;
 
 import java.text.DateFormat;
 import java.util.*;
 
 public class ItemUtils {
+    public static int lureLevel(ItemStack rod) {
+        var enchantments = rod.getEnchantments();
+        for (var enchantment : enchantments.keySet()) {
+            if (enchantment.is(Enchantments.LURE)) return enchantments.getLevel(enchantment);
+        }
+        return 0;
+    }
+
     public static ItemStack getBobber(ItemStack fishingRod, HolderLookup.Provider registryAccess) {
         if (StardewFishing.TIDE_INSTALLED && TideProxy.isTideRod(fishingRod)) {
             return TideProxy.getBobber(fishingRod, registryAccess);
@@ -29,6 +39,11 @@ public class ItemUtils {
                     ItemStack.parseOptional(registryAccess, Objects.requireNonNull(fishingRod.get(SFComponentTypes.BOBBER))) :
                     ItemStack.EMPTY;
         }
+    }
+
+    public static ItemStack getExtraBobber(ItemStack fishingRod, HolderLookup.Provider registryAccess) {
+        CompoundTag bobber = fishingRod.get(SFComponentTypes.EXTRA_BOBBER);
+        return bobber == null ? ItemStack.EMPTY : ItemStack.parseOptional(registryAccess, bobber);
     }
 
     public static boolean isFishingRod(ItemStack stack) {
@@ -48,14 +63,19 @@ public class ItemUtils {
     }
 
     public static void setBobber(ItemStack fishingRod, ItemStack bobber, HolderLookup.Provider registryAccess) {
-        if (StardewFishing.TIDE_INSTALLED && TideProxy.isTideRod(fishingRod)) {
+        setBobber(fishingRod, bobber, registryAccess, false);
+    }
+
+    public static void setBobber(ItemStack fishingRod, ItemStack bobber, HolderLookup.Provider registryAccess, boolean extra) {
+        if (!extra && StardewFishing.TIDE_INSTALLED && TideProxy.isTideRod(fishingRod)) {
             TideProxy.setBobber(fishingRod, bobber, registryAccess);
+            return;
+        }
+        var type = extra ? SFComponentTypes.EXTRA_BOBBER : SFComponentTypes.BOBBER;
+        if (bobber.isEmpty()) {
+            fishingRod.remove(type);
         } else {
-            if (bobber.isEmpty()) {
-                fishingRod.remove(SFComponentTypes.BOBBER);
-            } else {
-                fishingRod.set(SFComponentTypes.BOBBER, (CompoundTag) bobber.save(registryAccess, new CompoundTag()));
-            }
+            fishingRod.set(type, (CompoundTag) bobber.copyWithCount(1).save(registryAccess, new CompoundTag()));
         }
     }
 
@@ -63,13 +83,12 @@ public class ItemUtils {
         if (StardewFishing.TIDE_INSTALLED && TideProxy.isTideRod(fishingRod)) {
             TideProxy.damageEquippedBobber(fishingRod, player);
         } else {
-            ItemStack bobber = getBobber(fishingRod, player.registryAccess());
-            if (bobber.isEmpty()) {
-                return;
-            }
-
-            tryDamageBobber(bobber, player)
-                    .ifPresent(b -> setBobber(fishingRod, b, player.registryAccess()));
+            tryDamageBobber(getBobber(fishingRod, player.registryAccess()).copy(), player)
+                    .ifPresent(item -> setBobber(fishingRod, item, player.registryAccess()));
+        }
+        if (lureLevel(fishingRod) > 0) {
+            tryDamageBobber(getExtraBobber(fishingRod, player.registryAccess()).copy(), player)
+                    .ifPresent(item -> setBobber(fishingRod, item, player.registryAccess(), true));
         }
     }
 
@@ -105,17 +124,20 @@ public class ItemUtils {
     }
 
     public static List<ItemStack> getAllModifierItems(ItemStack fishingRod, HolderLookup.Provider registryAccess) {
+        List<ItemStack> modifiers;
         if (StardewFishing.TIDE_INSTALLED && TideProxy.isTideRod(fishingRod)) {
-            return TideProxy.getAllModifierItems(fishingRod, registryAccess);
+            modifiers = TideProxy.getAllModifierItems(fishingRod, registryAccess);
         } else {
-            List<ItemStack> modifiers = new ArrayList<>();
+            modifiers = new ArrayList<>();
             modifiers.add(fishingRod);
-            ItemStack bobber = ItemUtils.getBobber(fishingRod, registryAccess);
-            if (!bobber.isEmpty()) {
-                modifiers.add(bobber);
-            }
-            return modifiers;
+            ItemStack bobber = getBobber(fishingRod, registryAccess);
+            if (!bobber.isEmpty()) modifiers.add(bobber);
         }
+        if (lureLevel(fishingRod) > 0) {
+            ItemStack extra = getExtraBobber(fishingRod, registryAccess);
+            if (!extra.isEmpty()) modifiers.add(extra);
+        }
+        return modifiers;
     }
 
     public static int getLuck(FishingHook hook) {

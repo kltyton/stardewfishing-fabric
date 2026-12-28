@@ -2,6 +2,7 @@ package com.bonker.stardewfishing.mixin;
 
 import com.bonker.stardewfishing.common.config.SFConfig;
 import com.bonker.stardewfishing.common.item.FishingItemSupport;
+import com.bonker.stardewfishing.common.item.LureBonuses;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickAction;
@@ -28,28 +29,31 @@ public abstract class AbstractContainerMenuMixin {
             return;
         }
 
-        ItemStack currentBobber = FishingItemSupport.getBobber(clicked, player.registryAccess());
+        ItemStack primary = FishingItemSupport.getBobber(clicked, player.registryAccess());
+        ItemStack secondary = FishingItemSupport.getExtraBobber(clicked, player.registryAccess());
+        boolean extra = LureBonuses.selectExtra(FishingItemSupport.lureLevel(clicked),
+                primary.isEmpty(), secondary.isEmpty(), carried.isEmpty());
+        ItemStack currentBobber = extra ? secondary : primary;
 
         boolean equipped = true;
         if (FishingItemSupport.isBobber(carried)) {
             if (currentBobber.isEmpty()) {
-                FishingItemSupport.setBobber(clicked, carried.copyWithCount(1), player.registryAccess());
+                FishingItemSupport.setBobber(clicked, carried.copyWithCount(1), player.registryAccess(), extra);
                 carried.shrink(1);
                 cir.setReturnValue(true);
             } else if (carried.getCount() == 1) {
-                FishingItemSupport.setBobber(clicked, carried.copyWithCount(1), player.registryAccess());
-                carried.setCount(currentBobber.getCount());
+                FishingItemSupport.setBobber(clicked, carried.copyWithCount(1), player.registryAccess(), extra);
                 ((AbstractContainerMenu) (Object) this).setCarried(currentBobber.copy());
                 cir.setReturnValue(true);
             } else if (ItemStack.isSameItemSameComponents(carried, currentBobber)) {
                 int transferAmount = Math.min(carried.getMaxStackSize() - carried.getCount(), currentBobber.getCount());
-                FishingItemSupport.setBobber(clicked, currentBobber.copyWithCount(currentBobber.getCount() - transferAmount), player.registryAccess());
+                FishingItemSupport.setBobber(clicked, currentBobber.copyWithCount(currentBobber.getCount() - transferAmount), player.registryAccess(), extra);
                 carried.grow(transferAmount);
                 cir.setReturnValue(true);
                 equipped = false;
             }
         } else if (!currentBobber.isEmpty() && carried.isEmpty()) {
-            FishingItemSupport.setBobber(clicked, ItemStack.EMPTY, player.registryAccess());
+            FishingItemSupport.setBobber(clicked, ItemStack.EMPTY, player.registryAccess(), extra);
             ((AbstractContainerMenu) (Object) this).setCarried(currentBobber.copy());
             cir.setReturnValue(true);
             equipped = false;

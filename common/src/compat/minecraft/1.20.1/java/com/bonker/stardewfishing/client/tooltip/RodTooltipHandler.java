@@ -2,11 +2,11 @@ package com.bonker.stardewfishing.client.tooltip;
 
 import com.bonker.stardewfishing.StardewFishing;
 import com.bonker.stardewfishing.client.ui.animation.Animation;
-import com.bonker.stardewfishing.client.ui.layout.ContainerOverlayLayout;
 import com.bonker.stardewfishing.client.ui.animation.Shake;
+import com.bonker.stardewfishing.client.ui.layout.ContainerOverlayLayout;
 import com.bonker.stardewfishing.client.ui.render.RenderUtil;
-import com.bonker.stardewfishing.config.SFConfig;
 import com.bonker.stardewfishing.common.item.FishingItemSupport;
+import com.bonker.stardewfishing.config.SFConfig;
 import com.bonker.stardewfishing.registry.SFSoundEvents;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
@@ -152,6 +152,11 @@ public class RodTooltipHandler {
 
             RenderUtil.blitF(guiGraphics, TEXTURE, x - 35, y - 12, 0, 0, 29, 27);
             RenderUtil.renderItemF(guiGraphics, FishingItemSupport.getBobber(stack), x - 30, y - 8);
+            ItemStack extra = FishingItemSupport.getExtraBobber(stack);
+            if (FishingItemSupport.lureLevel(stack) > 0 || !extra.isEmpty()) {
+                RenderUtil.blitF(guiGraphics, TEXTURE, x - 64, y - 12, 0, 0, 29, 27);
+                RenderUtil.renderItemF(guiGraphics, extra, x - 59, y - 8);
+            }
 
             guiGraphics.pose().popPose();
         }
